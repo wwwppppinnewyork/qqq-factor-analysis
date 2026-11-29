@@ -31,7 +31,10 @@ print(compare)
 save_tex(compare, "tab4_model_comparison.tex")
 
 # %% sequential partial F tests: M1 vs M2, M2 vs M3, M3 vs M4
-print(anova_lm(*models.values()))
+model_names = list(models)
+for reduced, full in zip(model_names, model_names[1:]):
+    print(f"{reduced} vs {full}")
+    print(anova_lm(models[reduced], models[full]))
 
 # %% final model (change after reading the tests)
 final = models["M3 FF5"]

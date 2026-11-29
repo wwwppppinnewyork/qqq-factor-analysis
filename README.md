@@ -23,7 +23,7 @@ Risk-adjusted, QQQ and SPY are nearly identical over the full sample (Sharpe 0.4
 
 | Path | Contents |
 |---|---|
-| `code/01_fetch_clean.py` | Download Ken French factors and Yahoo prices, clean, build the crisis indicator (falls back to the raw files offline) |
+| `code/01_fetch_clean.py` | Rebuild the report dataset from the bundled inputs or download a new snapshot |
 | `code/02_eda.py` | Descriptive tables and exploratory figures |
 | `code/03_models.py` | CAPM, FF3, FF5, FF5 + momentum; nested F-tests, AIC / BIC |
 | `code/04_diagnostics.py` | Residual checks, VIF, influence, Newey-West errors, orthogonalization, ridge trace |
@@ -35,10 +35,29 @@ Risk-adjusted, QQQ and SPY are nearly identical over the full sample (Sharpe 0.4
 | `docs/` | Variable definitions, factor construction and figure notes (LaTeX and PDF) |
 | `output/` | Figures and LaTeX tables |
 
+## Reproduce the report
+
+The following commands were tested with Python 3.12. From the project root, install the listed package versions and rebuild the 329-month sample from the bundled raw data. The analysis scripts write figures and tables to `output/`.
+
 ```bash
-pip install pandas numpy scipy statsmodels matplotlib yfinance
-python code/01_fetch_clean.py
-python code/03_models.py      # and so on, 02 to 07
+python -m pip install -r requirements.txt
+python code/01_fetch_clean.py --offline
+python code/02_eda.py
+python code/03_models.py
+python code/04_diagnostics.py
+python code/05_tests.py
+python code/06_backtest.py
+python code/07_robustness.py
+python code/graphic.py
 ```
+
+For an update from Ken French and Yahoo Finance, choose a new directory. The download is published there after validation. The data providers may revise historical observations, so an updated sample can have a different start date or different estimates.
+
+```bash
+python code/01_fetch_clean.py --refresh ../qqq-update
+QQQ_SNAPSHOT=../qqq-update python code/03_models.py
+```
+
+Set `QQQ_SNAPSHOT` for any analysis script to read the new data and write results under that snapshot's `output/` directory.
 
 Data: Kenneth R. French Data Library (factors, 10 industry portfolios) and Yahoo Finance (adjusted closes).

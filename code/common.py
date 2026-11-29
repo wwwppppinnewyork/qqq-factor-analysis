@@ -16,12 +16,17 @@ try:
     ROOT = Path(__file__).resolve().parents[1]
 except NameError:                                   # running cells interactively
     ROOT = Path.cwd() if (Path.cwd() / "qqq_dataset").exists() else Path.cwd().parent
+snapshot = os.environ.get("QQQ_SNAPSHOT")
+data_dir = Path(snapshot).expanduser().resolve() if snapshot else ROOT / "qqq_dataset"
+DATA = data_dir / "qqq_spy_ff_monthly_crisis.csv"
+if snapshot and not DATA.is_file():
+    raise FileNotFoundError(f"QQQ_SNAPSHOT is missing the cleaned dataset: {DATA}")
 os.chdir(ROOT)
 
-DATA = ROOT / "qqq_dataset" / "qqq_spy_ff_monthly_crisis.csv"
-FIG = ROOT / "output" / "figures"
-EXTRA = ROOT / "output" / "extra_figures"   # exploratory / diagnostic plots, not in the report body
-TAB = ROOT / "output" / "tables"
+output_dir = (data_dir if snapshot else ROOT) / "output"
+FIG = output_dir / "figures"
+EXTRA = output_dir / "extra_figures"   # exploratory / diagnostic plots, not in the report body
+TAB = output_dir / "tables"
 FIG.mkdir(parents=True, exist_ok=True)
 TAB.mkdir(parents=True, exist_ok=True)
 
