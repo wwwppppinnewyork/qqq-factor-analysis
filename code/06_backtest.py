@@ -58,25 +58,32 @@ save_fig(fig, "fig6_rolling.pdf")
 
 # %% hedging backtest: hedge month t with the CAPM beta from months t-36 ... t-1
 beta_lag = roll_capm["MKT"].shift(1).reindex(df.index)
+# At month t, compare PAST24[t] with earlier PAST24 values only (at least 36).
+past24 = df["PAST24"]
+bearish_cutoff = past24.shift(1).expanding(min_periods=36).quantile(1 / 3)
 bt = pd.DataFrame({"unhedged": df["EX_QQQ"], "hedged": df["EX_QQQ"] - beta_lag * df["MKT"],
-                   "BEAR": df["BEAR"], "CRISIS": df["CRISIS"]}).dropna(subset=["hedged"])
+                   "BEAR": df["BEAR"], "bearish_tercile": past24 <= bearish_cutoff}).dropna(subset=["hedged"])
 
 def he(d):
     """Hedge effectiveness: share of variance removed."""
     return 1 - d["hedged"].var() / d["unhedged"].var()
 
-hedge = pd.Series({
-    "All months": he(bt),
-    "Normal state (past 24m market return >= 0)": he(bt[bt["BEAR"] == 0]),
-    "Bear state (past 24m market return < 0)": he(bt[bt["BEAR"] == 1]),
-    "Most bearish third (Crisis top tercile)": he(bt[bt["CRISIS"] >= bt["CRISIS"].quantile(2 / 3)]),
-    "Test period only": he(bt.loc[bt.index >= test.index[0]]),
-}, name="Hedge effectiveness")
+groups = {
+    "All months": bt,
+    "Normal state (past 24m market return >= 0)": bt[bt["BEAR"] == 0],
+    "Bear state (past 24m market return < 0)": bt[bt["BEAR"] == 1],
+    "Past 24m return in bottom third of prior history": bt[bt["bearish_tercile"]],
+    "Test period only": bt.loc[bt.index >= test.index[0]],
+}
+hedge = pd.DataFrame.from_dict(
+    {name: {"n": len(group), "Hedge effectiveness": he(group)} for name, group in groups.items()},
+    orient="index",
+)
 print(hedge.round(3))
 beta_full = ols(df["EX_QQQ"], df[["MKT"]])[1]   # full-sample beta uses future data: not implementable
 print("Full-sample (look-ahead) beta, for comparison only:",
       round(1 - (df["EX_QQQ"] - beta_full * df["MKT"]).var() / df["EX_QQQ"].var(), 3))
-save_tex(hedge.to_frame(), "tab8_hedge.tex")
+save_tex(hedge, "tab8_hedge.tex")
 
 # %% all 63 factor subsets, ranked on the training set only
 ALL = FACTORS

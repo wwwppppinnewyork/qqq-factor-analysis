@@ -1,6 +1,8 @@
 # QQQ multi-factor dataset (follows qqq_workflow.pdf)
 
-**File to model with:** `qqq_spy_ff_monthly.csv`. One row per month, 1999-05 to 2026-09, 329 months. Units are %.
+The report scripts read `qqq_spy_ff_monthly_crisis.csv`, which includes the continuous crisis indicator based on the preceding 24 months. The bundled inputs yield 329 monthly observations from May 1999 to September 2026. From the project root, run `python code/01_fetch_clean.py --offline` to reproduce this sample.
+
+The earlier dataset `qqq_spy_ff_monthly.csv` uses fixed crisis windows. Its columns are listed below. Return columns are in percent.
 
 | Column | Meaning | Source |
 |---|---|---|
@@ -19,7 +21,7 @@
 1. Kept only the monthly YYYYMM rows from the French CSVs.
 2. Converted ETF returns to %, the same units as the factors.
 3. Used adjusted close, so dividends are included.
-4. Merged on YYYYMM. The first return is **1999-05**, not 1999-04: Yahoo has no March 1999 month-end price for QQQ, so the April 1999 return cannot be computed.
+4. Merged on YYYYMM. The bundled price file has its first QQQ price in April 1999, so its first monthly return is May 1999. Later downloads can include a March price.
 5. Dropped months after the latest French release (2026-09) and the partial month 2026-11.
 6. Checks:
    - No missing values, no gaps.
@@ -29,4 +31,4 @@
 
 70/30 time split: train 1999-05 to 2018-06, test 2018-07 to 2026-09.
 
-Re-run the cleaning with `python clean_qqq.py raw_qqq out_qqq`.
+To rebuild the earlier fixed-window dataset, run `python clean_qqq.py raw_qqq out_qqq` from this directory.
